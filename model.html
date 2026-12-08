@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Checkpoint metadata, download link, and Torch Hub loading examples.">
+  <title>Checkpoint | H.IAAC Model Zoo</title>
+  <link rel="stylesheet" href="assets/hiaac/hiaac.css">
+  <link rel="stylesheet" href="css/site.css?v=zoo-6">
+  <script src="assets/hiaac/hiaac-theme.js"></script>
+  <script defer src="js/header.js?v=zoo-6"></script>
+  <script defer src="js/ui.js?v=zoo-5"></script>
+  <script defer src="assets/icons.js?v=zoo-6"></script>
+  <script defer src="data/catalog.js?v=zoo-4"></script>
+  <script defer src="js/models.js?v=zoo-4"></script>
+  <script defer src="js/links.js?v=zoo-4"></script>
+  <script defer src="js/examples.js?v=zoo-4"></script>
+  <script defer src="js/parameters.js?v=zoo-4"></script>
+  <script defer src="js/model.js?v=zoo-4"></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+  <header class="site-header" data-site-header hidden></header>
+
+  <main class="shell page-shell model-page" id="main-content" tabindex="-1">
+    <a class="text-link back-link" id="back-to-models" href="index.html">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="#arrow-left"></use></svg>
+      <span>Back to models</span>
+    </a>
+    <p class="load-status" data-load-status role="status">Loading checkpoint…</p>
+    <article id="model-content" aria-labelledby="model-title" hidden>
+      <header class="page-heading model-heading" id="model-header">
+        <div class="model-intro">
+          <h1 id="model-title"></h1>
+          <div class="model-identifiers">
+            <code class="model-alias" id="model-alias"></code>
+            <span class="model-role" id="model-role"></span>
+          </div>
+          <p id="model-description"></p>
+        </div>
+        <div class="model-links">
+          <a class="button primary-button" id="checkpoint-link">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#download"></use></svg>
+            <span>Download checkpoint</span>
+          </a>
+          <button type="button" class="button secondary-button" id="model-url" data-copy-target="model-url">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#link"></use></svg>
+            <span data-copy-label>Copy link</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="checkpoint-details" aria-labelledby="model-details-title">
+        <h2 id="model-details-title">Checkpoint Details</h2>
+        <dl class="model-facts" id="model-facts"></dl>
+      </section>
+
+      <div class="model-layout">
+        <section class="model-example" aria-labelledby="model-example-title">
+          <header class="model-section-heading">
+            <h2 id="model-example-title">Load with Torch Hub</h2>
+            <p class="registry-caption">Registry <a class="text-link" id="model-registry"></a></p>
+          </header>
+          <div class="code-panel">
+            <div class="code-toolbar">
+              <span class="code-language">
+                <svg class="icon" aria-hidden="true"><use href="#terminal"></use></svg>
+                Python
+              </span>
+              <button type="button" class="copy-button" data-copy-target="model-code">
+                <svg class="icon" aria-hidden="true" focusable="false"><use href="#copy"></use></svg>
+                <span data-copy-label>Copy code</span>
+              </button>
+            </div>
+            <pre tabindex="0" aria-label="Checkpoint loading code"><code id="model-code"></code></pre>
+          </div>
+          <p id="example-note" hidden></p>
+        </section>
+
+        <section class="model-parameters" aria-labelledby="model-parameters-title">
+          <header class="model-section-heading">
+            <h2 id="model-parameters-title">Available Parameters</h2>
+            <a class="text-link reference-link" id="model-reference" href="usage.html#parameters">Full Torch Hub API reference</a>
+          </header>
+          <div class="model-parameter-panel">
+            <dl class="parameter-list" id="model-parameters"></dl>
+            <details class="integrity">
+              <summary>
+                <span>Registered Arguments and Checksums</span>
+                <svg class="icon" aria-hidden="true" focusable="false"><use href="#chevron-down"></use></svg>
+              </summary>
+              <dl id="model-integrity"></dl>
+            </details>
+          </div>
+        </section>
+      </div>
+    </article>
+    <section class="page-heading" id="missing-model" hidden>
+      <h1>Checkpoint not found</h1>
+      <p>Return to the catalog and search for the checkpoint by name or alias.</p>
+    </section>
+    <noscript><p>Enable JavaScript to view checkpoint details.</p></noscript>
+    <p class="visually-hidden" role="status" id="copy-feedback"></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a href="index.html" class="footer-brand">H.IAAC Model Zoo</a>
+      <a href="https://github.com/H-IAAC">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#github"></use></svg>
+        <span>H.IAAC on GitHub</span>
+      </a>
+      <a href="https://docs.pytorch.org/docs/stable/hub.html">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#book-open"></use></svg>
+        <span>Torch Hub documentation</span>
+      </a>
+    </div>
+  </footer>
+</body>
+</html>

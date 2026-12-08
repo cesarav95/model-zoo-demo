@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore H.IAAC research checkpoints by target task, model role, research area, dataset, and source repository.">
+  <title>H.IAAC Model Zoo</title>
+  <link rel="stylesheet" href="assets/hiaac/hiaac.css">
+  <link rel="stylesheet" href="css/site.css?v=zoo-6">
+  <script src="assets/hiaac/hiaac-theme.js"></script>
+  <script defer src="js/header.js?v=zoo-6"></script>
+  <script defer src="js/ui.js?v=zoo-5"></script>
+  <script defer src="assets/icons.js?v=zoo-6"></script>
+  <script defer src="data/catalog.js?v=zoo-4"></script>
+  <script defer src="js/models.js?v=zoo-4"></script>
+  <script defer src="js/links.js?v=zoo-4"></script>
+  <script defer src="js/catalog.js?v=zoo-4"></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+  <header class="site-header" data-site-header hidden></header>
+
+  <main id="main-content" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="shell hero-inner">
+        <div class="hero-copy">
+          <h1 id="hero-title">Model Zoo</h1>
+          <p>Find research checkpoints by task and dataset. Load them from the central Torch Hub registry.</p>
+          <dl class="research-context" id="home-research-area" hidden>
+            <dt>Current Research Area</dt>
+            <dd id="research-area-name"></dd>
+          </dl>
+          <dl class="catalog-totals">
+            <div><dt>Checkpoints</dt><dd id="checkpoint-total"></dd></div>
+            <div><dt>Datasets</dt><dd id="dataset-total"></dd></div>
+            <div><dt>Repositories</dt><dd id="repository-total"></dd></div>
+          </dl>
+        </div>
+        <aside class="target-overview" aria-labelledby="target-overview-title">
+          <div class="target-overview-heading">
+            <svg class="icon" aria-hidden="true"><use href="#bullseye"></use></svg>
+            <p id="target-overview-title">Target Tasks</p>
+            <a class="overview-link" href="tasks.html">View all tasks</a>
+          </div>
+          <ul class="registered-targets" id="registered-targets" aria-label="Registered target tasks" role="list"></ul>
+          <div class="target-examples" id="target-examples">
+            <p>Example Target Tasks</p>
+            <ul id="target-example-list" role="list"></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="shell catalog-section" aria-labelledby="catalog">
+      <div class="catalog-heading">
+        <h2 id="catalog">Explore Models</h2>
+        <a class="text-link catalog-help" href="usage.html">
+          <svg class="icon" aria-hidden="true"><use href="#terminal"></use></svg>
+          How to load a model
+        </a>
+      </div>
+      <div class="catalog-layout">
+        <form class="search-box" id="search-form" role="search">
+          <svg class="icon" aria-hidden="true"><use href="#magnifying-glass"></use></svg>
+          <label class="visually-hidden" for="model-search">Search models</label>
+          <input id="model-search" name="q" type="search" placeholder="Name, alias, dataset, or repo…" autocomplete="off" spellcheck="false" aria-keyshortcuts="/">
+          <kbd aria-hidden="true">/</kbd>
+        </form>
+        <aside class="filters" aria-label="Catalog filters">
+          <details id="filters-panel" open>
+            <summary>
+              <svg class="icon" aria-hidden="true"><use href="#sliders"></use></svg>
+              Filters<span class="filter-count" id="filter-count" hidden></span>
+              <svg class="icon filter-chevron" aria-hidden="true"><use href="#chevron-down"></use></svg>
+            </summary>
+            <form id="facet-form">
+              <label class="facet-label first-facet" for="checkpoint-type-filter">Checkpoint type</label>
+              <div class="select-field">
+                <select id="checkpoint-type-filter" name="checkpoint_type"></select>
+                <svg class="icon" aria-hidden="true"><use href="#chevron-down"></use></svg>
+              </div>
+              <fieldset class="role-field">
+                <legend>Model role</legend>
+                <div id="role-filters"></div>
+              </fieldset>
+              <div id="area-field" hidden>
+                <label class="facet-label" for="area-filter">Research area</label>
+                <div class="select-field">
+                  <select id="area-filter" name="area"></select>
+                  <svg class="icon" aria-hidden="true"><use href="#chevron-down"></use></svg>
+                </div>
+              </div>
+              <div id="target-task-field" hidden>
+                <label class="facet-label" for="target-task-filter">Target task</label>
+                <div class="select-field">
+                  <select id="target-task-filter" name="target_task"></select>
+                  <svg class="icon" aria-hidden="true"><use href="#chevron-down"></use></svg>
+                </div>
+              </div>
+              <label class="facet-label" for="repository-filter">Repository</label>
+              <div class="select-field">
+                <select id="repository-filter" name="repository"></select>
+                <svg class="icon" aria-hidden="true"><use href="#chevron-down"></use></svg>
+              </div>
+              <label class="facet-label" for="dataset-filter">Dataset</label>
+              <div class="select-field">
+                <select id="dataset-filter" name="dataset"></select>
+                <svg class="icon" aria-hidden="true"><use href="#chevron-down"></use></svg>
+              </div>
+              <label class="facet-label" for="architecture-filter">Architecture</label>
+              <div class="select-field">
+                <select id="architecture-filter" name="architecture"></select>
+                <svg class="icon" aria-hidden="true"><use href="#chevron-down"></use></svg>
+              </div>
+              <button class="text-button" id="reset-facets" type="reset" hidden>Clear filters</button>
+            </form>
+          </details>
+        </aside>
+        <div class="results">
+          <div class="result-toolbar">
+            <p id="result-status" role="status" aria-live="polite"></p>
+            <div class="sort-control">
+              <label for="sort-models">Sort by</label>
+              <div class="select-field">
+                <select id="sort-models">
+                  <option value="registry">Catalog order</option>
+                  <option value="name">Name A–Z</option>
+                  <option value="name-desc">Name Z–A</option>
+                </select>
+                <svg class="icon" aria-hidden="true"><use href="#chevron-down"></use></svg>
+              </div>
+            </div>
+          </div>
+          <p class="load-status" data-load-status role="status">Loading checkpoints…</p>
+          <ul class="model-grid" id="model-grid" role="list"></ul>
+          <div class="empty-state" id="empty-state" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#magnifying-glass"></use></svg>
+            <h3>No matching models</h3>
+            <p>Try a different search or adjust your filters.</p>
+            <button type="button" class="button secondary-button" id="reset-search">Reset search</button>
+          </div>
+          <nav class="pagination" id="pagination" aria-label="Result pages" hidden>
+            <a class="button secondary-button" id="previous-page">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#chevron-left"></use></svg>
+              <span>Previous</span>
+            </a>
+            <span id="page-status"></span>
+            <a class="button secondary-button" id="next-page">
+              <span>Next</span>
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#chevron-right"></use></svg>
+            </a>
+          </nav>
+          <noscript><p>Enable JavaScript to search and filter the model catalog.</p></noscript>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a href="index.html" class="footer-brand">H.IAAC Model Zoo</a>
+      <a href="https://github.com/H-IAAC">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#github"></use></svg>
+        <span>H.IAAC on GitHub</span>
+      </a>
+      <a href="https://docs.pytorch.org/docs/stable/hub.html">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#book-open"></use></svg>
+        <span>Torch Hub documentation</span>
+      </a>
+    </div>
+  </footer>
+
+  <template id="model-card">
+    <li class="model-card">
+      <a class="model-card-link">
+        <span class="model-card-icon"><svg class="icon" aria-hidden="true"><use></use></svg></span>
+        <div class="model-card-text">
+          <h3></h3>
+          <p class="model-meta">
+            <span class="model-role"></span>
+            <span class="task-code model-target" hidden></span>
+          </p>
+          <p class="model-alias"></p>
+        </div>
+        <svg class="icon card-chevron" aria-hidden="true"><use href="#chevron-right"></use></svg>
+      </a>
+    </li>
+  </template>
+</body>
+</html>

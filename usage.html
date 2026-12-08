@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Python examples for loading, running, and fine-tuning H.IAAC checkpoints with Torch Hub.">
+  <title>Torch Hub API reference | H.IAAC Model Zoo</title>
+  <link rel="stylesheet" href="assets/hiaac/hiaac.css">
+  <link rel="stylesheet" href="css/site.css?v=zoo-6">
+  <script src="assets/hiaac/hiaac-theme.js"></script>
+  <script defer src="js/header.js?v=zoo-6"></script>
+  <script defer src="js/ui.js?v=zoo-5"></script>
+  <script defer src="assets/icons.js?v=zoo-6"></script>
+  <script defer src="data/catalog.js?v=zoo-4"></script>
+  <script defer src="js/models.js?v=zoo-4"></script>
+  <script defer src="js/links.js?v=zoo-4"></script>
+  <script defer src="js/examples.js?v=zoo-4"></script>
+  <script defer src="js/parameters.js?v=zoo-4"></script>
+  <script defer src="js/usage.js?v=zoo-4"></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+  <header class="site-header" data-site-header hidden></header>
+
+  <main class="shell page-shell" id="main-content" tabindex="-1">
+    <header class="page-heading">
+      <h1>Torch Hub API reference</h1>
+      <p>Load Model Zoo checkpoints by their registered aliases. Select an example or look up a parameter.</p>
+    </header>
+    <div class="usage-layout">
+      <nav class="guide-nav" aria-label="Python examples and parameters">
+        <details open>
+          <summary>Examples <svg class="icon" aria-hidden="true"><use href="#chevron-down"></use></svg></summary>
+          <ul id="guide-examples" role="list"></ul>
+        </details>
+        <details open>
+          <summary>Parameters <svg class="icon" aria-hidden="true"><use href="#chevron-down"></use></svg></summary>
+          <ul role="list">
+            <li><a href="#loader-parameters">Torch Hub and registry</a></li>
+            <li><a href="#benchmark-parameters">Benchmark SSL encoders</a></li>
+            <li><a href="#model-parameters">Diffusion model options</a></li>
+            <li><a href="#encoder-parameters">Custom encoder settings</a></li>
+            <li><a href="#diffusion-parameters">Diffusion loading options</a></li>
+          </ul>
+        </details>
+      </nav>
+
+      <div class="reference-content">
+        <p class="registry-caption">Central registry <a class="text-link" id="reference-registry"></a></p>
+        <p class="load-status" data-load-status role="status">Loading examples…</p>
+        <section class="guide-content" id="guide-content" aria-labelledby="guide-title" hidden>
+          <h2 id="guide-title"></h2>
+          <p id="guide-description"></p>
+          <dl class="guide-facts">
+            <div id="guide-model-fact" hidden><dt>Checkpoint</dt><dd><a class="text-link" id="guide-model"></a></dd></div>
+            <div><dt>Dependencies</dt><dd id="guide-requirements"></dd></div>
+          </dl>
+          <div class="code-panel">
+            <div class="code-toolbar">
+              <span class="code-language">
+                <svg class="icon" aria-hidden="true"><use href="#terminal"></use></svg>
+                Python
+              </span>
+              <button type="button" class="copy-button" data-copy-target="guide-code">
+                <svg class="icon" aria-hidden="true" focusable="false"><use href="#copy"></use></svg>
+                <span data-copy-label>Copy code</span>
+              </button>
+            </div>
+            <pre tabindex="0" aria-label="Python example"><code id="guide-code"></code></pre>
+          </div>
+          <p class="guide-note">Torch Hub runs code from the GitHub registry and caches model weights. Review the repository before setting <code>trust_repo=True</code>.</p>
+        </section>
+
+        <section id="parameters" class="reference-parameters" aria-labelledby="parameters-title">
+          <h2 id="parameters-title">Parameters</h2>
+          <p>Each alias and version fixes the arguments recorded in the registry. The checkpoint page lists those values and the options that apply to the model.</p>
+          <div id="parameter-groups"></div>
+          <p class="guide-note">Model-state hashes describe the default object returned for an alias. Some configurations, such as including a classifier head or extracting a custom encoder, change that object and may produce a checksum warning.</p>
+        </section>
+      </div>
+    </div>
+    <noscript><p>Enable JavaScript to view the Python examples and parameter reference.</p></noscript>
+    <p class="visually-hidden" role="status" id="copy-feedback"></p>
+  </main>
+
+  <template id="benchmark-input">
+    <div class="reference-supplement">
+      <h4>DAGHAR inputs and encoder outputs</h4>
+      <p>Pass a <code>float32</code> tensor shaped <code>(batch, 6, 60)</code>. Each window contains 60 samples per channel. The channel order is accelerometer X, Y, Z, followed by gyroscope X, Y, Z. Use the dataset’s standardized view to prepare real windows.</p>
+      <p>The encoder produces features for downstream tasks. LFR TS2Vec returns a feature vector per time step. Other encoders may return a single vector per window.</p>
+      <h4>Upstream benchmark checkpoints</h4>
+      <p>The upstream project publishes pretrained and fine-tuned weights for 36 combinations across six datasets. Its own loader supports <code>role="finetuned"</code> for fine-tuned weights or <code>role=None</code> for random initialization. <code>head=True</code> attaches a six-class MLP head. The head loads trained weights with <code>role="finetuned"</code> and starts randomly initialized with <code>role="pretrained"</code>.</p>
+      <p>The central aliases always use the pretrained backbone. On the first load, Torch Hub may also ask you to trust the upstream benchmark repository. The benchmark notebook documents evaluation and full or frozen-backbone fine-tuning.</p>
+      <ul class="reference-resources">
+        <li><a class="text-link" href="https://github.com/H-IAAC/benchmarking-encoders-ssl-har/blob/main/ssl_har_model_zoo.ipynb">Benchmark notebook</a></li>
+        <li><a class="text-link" href="https://github.com/H-IAAC/DAGHAR">DAGHAR datasets</a></li>
+        <li><a class="text-link" href="https://h-iaac.github.io/benchmarking-encoders-ssl-har/">Interactive benchmark results</a></li>
+      </ul>
+    </div>
+  </template>
+
+  <template id="encoder-block-mapping">
+    <div class="block-mapping">
+      <table>
+        <caption>Native block indices for the supported encoder depth percentages.</caption>
+        <thead>
+          <tr><th scope="col">Architecture</th><th scope="col">25%</th><th scope="col">50%</th><th scope="col">75%</th><th scope="col">100%</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">DiffWave</th><td>7</td><td>14</td><td>22</td><td>29</td></tr>
+          <tr><th scope="row">BioDiffusion</th><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+          <tr><th scope="row">DiffusionTS</th><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+          <tr><th scope="row">TS-LDM</th><td>3</td><td>6</td><td>9</td><td>11</td></tr>
+        </tbody>
+      </table>
+      <p class="guide-note"><a href="https://github.com/H-IAAC/HAR-Diffusion-Representations/blob/main/benchmarks/scripts/config/constants.py">Encoder block definitions</a></p>
+    </div>
+  </template>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a href="index.html" class="footer-brand">H.IAAC Model Zoo</a>
+      <a href="https://github.com/H-IAAC">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#github"></use></svg>
+        <span>H.IAAC on GitHub</span>
+      </a>
+      <a href="https://docs.pytorch.org/docs/stable/hub.html">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#book-open"></use></svg>
+        <span>Torch Hub documentation</span>
+      </a>
+    </div>
+  </footer>
+</body>
+</html>
