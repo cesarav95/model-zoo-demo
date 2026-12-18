@@ -14,11 +14,6 @@
     if (status) status.hidden = true;
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    const status = document.querySelector("[data-load-status]:not([hidden])");
-    if (status) status.textContent = "Some Model Zoo files could not load. Reload the page to try again.";
-  });
-
   function element(tag, { text, className, href, iconName } = {}) {
     const node = document.createElement(tag);
     if (text !== undefined) node.textContent = text;

@@ -11,11 +11,7 @@
       <nav class="site-nav" aria-label="Main navigation">
         <a href="index.html">
           <svg class="icon" aria-hidden="true" focusable="false"><use href="#layer-group"></use></svg>
-          <span>Models</span>
-        </a>
-        <a href="tasks.html">
-          <svg class="icon" aria-hidden="true" focusable="false"><use href="#bullseye"></use></svg>
-          <span>Tasks</span>
+          <span>Catalog</span>
         </a>
         <a href="repositories.html">
           <svg class="icon" aria-hidden="true" focusable="false"><use href="#code-branch"></use></svg>

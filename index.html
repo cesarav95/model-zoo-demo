@@ -3,18 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore H.IAAC research checkpoints by target task, model role, research area, dataset, and source repository.">
+  <meta name="description" content="Explore H.IAAC research models and select checkpoints by role, dataset, and source repository.">
   <title>H.IAAC Model Zoo</title>
   <link rel="stylesheet" href="assets/hiaac/hiaac.css">
-  <link rel="stylesheet" href="css/site.css?v=zoo-8">
+  <link rel="stylesheet" href="css/site.css?v=registry-1">
   <script src="assets/hiaac/hiaac-theme.js"></script>
-  <script defer src="js/header.js?v=zoo-6"></script>
-  <script defer src="js/ui.js?v=zoo-5"></script>
+  <script defer src="js/header.js?v=zoo-9"></script>
+  <script defer src="js/ui.js?v=registry-1"></script>
   <script defer src="assets/icons.js?v=zoo-6"></script>
-  <script defer src="data/catalog.js?v=zoo-4"></script>
-  <script defer src="js/models.js?v=zoo-4"></script>
-  <script defer src="js/links.js?v=zoo-4"></script>
-  <script defer src="js/catalog.js?v=zoo-4"></script>
+  <script defer src="assets/vendor/js-yaml.min.js"></script>
+  <script defer src="js/bootstrap.js?v=registry-1" data-page="catalog"></script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to content</a>
@@ -25,47 +23,42 @@
       <div class="shell hero-inner">
         <div class="hero-copy">
           <h1 id="hero-title">Model Zoo</h1>
-          <p>Find research checkpoints by task and dataset. Load them from the central Torch Hub registry.</p>
+          <p>Explore research models, choose a checkpoint and load it with Torch Hub.</p>
           <dl class="research-context" id="home-research-area" hidden>
             <dt>Current Research Area</dt>
             <dd id="research-area-name"></dd>
           </dl>
-          <dl class="catalog-totals">
-            <div><dt>Checkpoints</dt><dd id="checkpoint-total"></dd></div>
-            <div><dt>Datasets</dt><dd id="dataset-total"></dd></div>
-            <div><dt>Repositories</dt><dd id="repository-total"></dd></div>
-          </dl>
         </div>
-        <aside class="target-overview" aria-labelledby="target-overview-title">
-          <div class="target-overview-heading">
-            <svg class="icon" aria-hidden="true"><use href="#bullseye"></use></svg>
-            <h2 id="target-overview-title">Target Tasks</h2>
-            <a class="overview-link" href="tasks.html">View all tasks</a>
-          </div>
-          <ul class="registered-targets" id="registered-targets" aria-label="Registered target tasks" role="list"></ul>
-          <div class="target-examples" id="target-examples">
-            <p>Example Target Tasks</p>
-            <ul id="target-example-list" role="list"></ul>
-          </div>
-        </aside>
+        <dl class="catalog-totals" aria-label="Catalog totals">
+          <div><dt>Models</dt><dd id="model-total"></dd></div>
+          <div><dt>Checkpoints</dt><dd id="checkpoint-total"></dd></div>
+          <div><dt>Datasets</dt><dd id="dataset-total"></dd></div>
+          <div><dt>Repositories</dt><dd id="repository-total"></dd></div>
+        </dl>
       </div>
     </section>
 
     <section class="shell catalog-section" aria-labelledby="catalog">
-      <div class="catalog-heading">
-        <h2 id="catalog">Explore Models</h2>
-        <a class="text-link catalog-help" href="usage.html">
-          <svg class="icon" aria-hidden="true"><use href="#terminal"></use></svg>
-          How to load a model
-        </a>
-      </div>
+      <h2 id="catalog" class="visually-hidden">Catalog</h2>
       <div class="catalog-layout">
-        <form class="search-box" id="search-form" role="search">
-          <svg class="icon" aria-hidden="true"><use href="#magnifying-glass"></use></svg>
-          <label class="visually-hidden" for="model-search">Search models</label>
-          <input id="model-search" name="q" type="search" placeholder="Name, alias, dataset, or repo…" autocomplete="off" spellcheck="false" aria-keyshortcuts="/">
-          <kbd aria-hidden="true">/</kbd>
-        </form>
+        <div class="catalog-toolbar">
+          <form class="search-box" id="search-form" role="search">
+            <svg class="icon" aria-hidden="true"><use href="#magnifying-glass"></use></svg>
+            <label class="visually-hidden" for="model-search">Search models</label>
+            <input id="model-search" name="q" type="search" placeholder="Name, alias, dataset, or method…" autocomplete="off" spellcheck="false" aria-keyshortcuts="/">
+            <kbd aria-hidden="true">/</kbd>
+          </form>
+          <div class="catalog-view-switch" id="catalog-view" role="group" aria-label="Catalog view">
+            <button type="button" value="models" aria-pressed="true">
+              <svg class="icon" aria-hidden="true"><use href="#layer-group"></use></svg>
+              Models
+            </button>
+            <button type="button" value="checkpoints" aria-pressed="false">
+              <svg class="icon" aria-hidden="true"><use href="#database"></use></svg>
+              Checkpoints
+            </button>
+          </div>
+        </div>
         <aside class="filters" aria-label="Catalog filters">
           <details id="filters-panel" open>
             <summary>
@@ -74,26 +67,19 @@
               <svg class="icon filter-chevron" aria-hidden="true"><use href="#chevron-down"></use></svg>
             </summary>
             <form id="facet-form">
-              <label class="facet-label first-facet" for="checkpoint-type-filter">Checkpoint type</label>
+              <label class="facet-label first-facet" for="checkpoint-type-filter">Checkpoint role</label>
               <div class="select-field">
-                <select id="checkpoint-type-filter" name="checkpoint_type"></select>
+                <select id="checkpoint-type-filter" name="role"></select>
                 <svg class="icon" aria-hidden="true"><use href="#chevron-down"></use></svg>
               </div>
               <fieldset class="role-field">
-                <legend>Model role</legend>
+                <legend>Load mode</legend>
                 <div id="role-filters"></div>
               </fieldset>
               <div id="area-field" hidden>
                 <label class="facet-label" for="area-filter">Research area</label>
                 <div class="select-field">
                   <select id="area-filter" name="area"></select>
-                  <svg class="icon" aria-hidden="true"><use href="#chevron-down"></use></svg>
-                </div>
-              </div>
-              <div id="target-task-field" hidden>
-                <label class="facet-label" for="target-task-filter">Target task</label>
-                <div class="select-field">
-                  <select id="target-task-filter" name="target_task"></select>
                   <svg class="icon" aria-hidden="true"><use href="#chevron-down"></use></svg>
                 </div>
               </div>
@@ -112,6 +98,11 @@
                 <select id="architecture-filter" name="architecture"></select>
                 <svg class="icon" aria-hidden="true"><use href="#chevron-down"></use></svg>
               </div>
+              <label class="facet-label" for="method-filter">SSL method</label>
+              <div class="select-field">
+                <select id="method-filter" name="method"></select>
+                <svg class="icon" aria-hidden="true"><use href="#chevron-down"></use></svg>
+              </div>
               <button class="text-button" id="reset-facets" type="reset" hidden>Clear filters</button>
             </form>
           </details>
@@ -122,20 +113,16 @@
             <div class="sort-control">
               <label for="sort-models">Sort by</label>
               <div class="select-field">
-                <select id="sort-models">
-                  <option value="registry">Catalog order</option>
-                  <option value="name">Name A–Z</option>
-                  <option value="name-desc">Name Z–A</option>
-                </select>
+                <select id="sort-models"></select>
                 <svg class="icon" aria-hidden="true"><use href="#chevron-down"></use></svg>
               </div>
             </div>
           </div>
-          <p class="load-status" data-load-status role="status">Loading checkpoints…</p>
+          <p class="load-status" data-load-status role="status">Loading models…</p>
           <ul class="model-grid" id="model-grid" role="list"></ul>
           <div class="empty-state" id="empty-state" hidden>
             <svg class="icon" aria-hidden="true"><use href="#magnifying-glass"></use></svg>
-            <h3>No matching models</h3>
+            <h3 id="empty-state-title">No matching models</h3>
             <p>Try a different search or adjust your filters.</p>
             <button type="button" class="button secondary-button" id="reset-search">Reset search</button>
           </div>
@@ -173,16 +160,39 @@
   <template id="model-card">
     <li class="model-card">
       <a class="model-card-link">
-        <span class="model-card-icon"><svg class="icon" aria-hidden="true"><use></use></svg></span>
+        <span class="model-card-icon"><svg class="icon" aria-hidden="true"><use href="#layer-group"></use></svg></span>
         <div class="model-card-text">
           <h3></h3>
-          <p class="model-meta">
-            <span class="model-role"></span>
-            <span class="task-code model-target" hidden></span>
-          </p>
-          <p class="model-alias"></p>
+          <p class="model-repository"></p>
+          <ul class="model-meta" aria-label="Available load modes" role="list"></ul>
+          <p class="model-inventory"></p>
         </div>
         <svg class="icon card-chevron" aria-hidden="true"><use href="#chevron-right"></use></svg>
+      </a>
+    </li>
+  </template>
+
+  <template id="checkpoint-card">
+    <li class="model-card checkpoint-card">
+      <a class="model-card-link checkpoint-card-link">
+        <div class="checkpoint-card-heading">
+          <h3></h3>
+          <span class="checkpoint-card-role"></span>
+          <svg class="icon card-chevron" aria-hidden="true"><use href="#chevron-right"></use></svg>
+        </div>
+        <code class="model-alias checkpoint-card-alias"></code>
+        <p class="model-repository"></p>
+        <dl class="checkpoint-card-facts">
+          <div><dt>Dataset</dt><dd data-field="dataset"></dd></div>
+          <div><dt>SSL method</dt><dd data-field="method"></dd></div>
+        </dl>
+        <div class="checkpoint-card-footer">
+          <ul class="model-meta" aria-label="Available load modes" role="list"></ul>
+          <dl class="checkpoint-cost" aria-label="Computational cost">
+            <div><dt>MACs</dt><dd data-metric="macs"></dd></div>
+            <div><dt title="Number of parameters">Params</dt><dd data-metric="numParameters"></dd></div>
+          </dl>
+        </div>
       </a>
     </li>
   </template>

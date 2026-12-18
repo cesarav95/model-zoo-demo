@@ -3,20 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Checkpoint metadata, download link, and Torch Hub loading examples.">
-  <title>Checkpoint | H.IAAC Model Zoo</title>
+  <meta name="description" content="Select a model checkpoint by role and dataset, view its metadata, download weights, and load it with Torch Hub.">
+  <title>Model | H.IAAC Model Zoo</title>
   <link rel="stylesheet" href="assets/hiaac/hiaac.css">
-  <link rel="stylesheet" href="css/site.css?v=zoo-6">
+  <link rel="stylesheet" href="css/site.css?v=registry-1">
   <script src="assets/hiaac/hiaac-theme.js"></script>
-  <script defer src="js/header.js?v=zoo-6"></script>
-  <script defer src="js/ui.js?v=zoo-5"></script>
+  <script defer src="js/header.js?v=zoo-9"></script>
+  <script defer src="js/ui.js?v=registry-1"></script>
   <script defer src="assets/icons.js?v=zoo-6"></script>
-  <script defer src="data/catalog.js?v=zoo-4"></script>
-  <script defer src="js/models.js?v=zoo-4"></script>
-  <script defer src="js/links.js?v=zoo-4"></script>
-  <script defer src="js/examples.js?v=zoo-4"></script>
-  <script defer src="js/parameters.js?v=zoo-4"></script>
-  <script defer src="js/model.js?v=zoo-4"></script>
+  <script defer src="assets/vendor/js-yaml.min.js"></script>
+  <script defer src="js/bootstrap.js?v=registry-1" data-page="model"></script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to content</a>
@@ -27,32 +23,65 @@
       <svg class="icon" aria-hidden="true" focusable="false"><use href="#arrow-left"></use></svg>
       <span>Back to models</span>
     </a>
-    <p class="load-status" data-load-status role="status">Loading checkpoint…</p>
+    <p class="load-status" data-load-status role="status">Loading model…</p>
     <article id="model-content" aria-labelledby="model-title" hidden>
       <header class="page-heading model-heading" id="model-header">
         <div class="model-intro">
           <h1 id="model-title"></h1>
-          <div class="model-identifiers">
+          <p class="model-summary" id="model-summary"></p>
+          <div class="model-identifiers" aria-live="polite" aria-atomic="true">
             <code class="model-alias" id="model-alias"></code>
             <span class="model-role" id="model-role"></span>
           </div>
           <p id="model-description"></p>
         </div>
-        <div class="model-links">
-          <a class="button primary-button" id="checkpoint-link">
-            <svg class="icon" aria-hidden="true" focusable="false"><use href="#download"></use></svg>
-            <span>Download checkpoint</span>
-          </a>
-          <button type="button" class="button secondary-button" id="model-url" data-copy-target="model-url">
-            <svg class="icon" aria-hidden="true" focusable="false"><use href="#link"></use></svg>
-            <span data-copy-label>Copy link</span>
-          </button>
+        <div class="checkpoint-picker">
+          <div class="checkpoint-controls" role="group" aria-label="Select checkpoint">
+            <div class="checkpoint-field">
+              <label for="checkpoint-role">Checkpoint role</label>
+              <div class="select-field">
+                <select id="checkpoint-role"></select>
+                <svg class="icon" aria-hidden="true"><use href="#chevron-down"></use></svg>
+              </div>
+            </div>
+            <div class="checkpoint-field">
+              <label for="checkpoint-dataset">Dataset</label>
+              <div class="select-field">
+                <select id="checkpoint-dataset"></select>
+                <svg class="icon" aria-hidden="true"><use href="#chevron-down"></use></svg>
+              </div>
+            </div>
+            <div class="checkpoint-field checkpoint-variant" id="checkpoint-variant-field" hidden>
+              <label for="checkpoint-variant">Checkpoint variant</label>
+              <div class="select-field">
+                <select id="checkpoint-variant"></select>
+                <svg class="icon" aria-hidden="true"><use href="#chevron-down"></use></svg>
+              </div>
+            </div>
+          </div>
+          <div class="model-links" id="checkpoint-actions" hidden>
+            <a class="button primary-button" id="checkpoint-link">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#download"></use></svg>
+              <span>Download checkpoint</span>
+            </a>
+          </div>
         </div>
       </header>
 
       <section class="checkpoint-details" aria-labelledby="model-details-title">
         <h2 id="model-details-title">Checkpoint Details</h2>
         <dl class="model-facts" id="model-facts"></dl>
+        <details class="dataset-details" id="dataset-details" hidden>
+          <summary>
+            <span>Model and dataset details</span>
+            <span class="details-action" aria-hidden="true">
+              <span class="details-show">Show details</span>
+              <span class="details-hide">Hide details</span>
+              <svg class="icon" aria-hidden="true"><use href="#chevron-down"></use></svg>
+            </span>
+          </summary>
+          <dl class="model-facts" id="dataset-facts"></dl>
+        </details>
       </section>
 
       <div class="model-layout">
@@ -61,18 +90,29 @@
             <h2 id="model-example-title">Load with Torch Hub</h2>
             <p class="registry-caption">Registry <a class="text-link" id="model-registry"></a></p>
           </header>
-          <div class="code-panel">
-            <div class="code-toolbar">
-              <span class="code-language">
-                <svg class="icon" aria-hidden="true"><use href="#terminal"></use></svg>
-                Python
-              </span>
-              <button type="button" class="copy-button" data-copy-target="model-code">
-                <svg class="icon" aria-hidden="true" focusable="false"><use href="#copy"></use></svg>
-                <span data-copy-label>Copy code</span>
-              </button>
+          <div class="example-workbench">
+            <div class="load-mode-tabs" id="load-mode-options" role="group" aria-label="Load mode"></div>
+            <div class="example-choices" id="example-field" hidden>
+              <span class="choice-label" id="example-label">Example</span>
+              <div class="example-options" id="example-options" role="group" aria-labelledby="example-label"></div>
             </div>
-            <pre tabindex="0" aria-label="Checkpoint loading code"><code id="model-code"></code></pre>
+            <div class="code-panel" id="model-code-panel">
+              <div class="code-toolbar">
+                <div class="code-language">
+                  <svg class="icon" aria-hidden="true"><use href="#terminal"></use></svg>
+                  <span id="model-code-language"></span>
+                  <div class="code-language-field" id="code-language-field" hidden>
+                    <select id="example-language" aria-label="Programming language"></select>
+                    <svg class="icon" aria-hidden="true"><use href="#chevron-down"></use></svg>
+                  </div>
+                </div>
+                <button type="button" class="copy-button" data-copy-target="model-code">
+                  <svg class="icon" aria-hidden="true" focusable="false"><use href="#copy"></use></svg>
+                  <span data-copy-label>Copy code</span>
+                </button>
+              </div>
+              <pre tabindex="0" aria-label="Checkpoint loading code"><code id="model-code"></code></pre>
+            </div>
           </div>
           <p id="example-note" hidden></p>
         </section>
@@ -96,8 +136,8 @@
       </div>
     </article>
     <section class="page-heading" id="missing-model" hidden>
-      <h1>Checkpoint not found</h1>
-      <p>Return to the catalog and search for the checkpoint by name or alias.</p>
+      <h1>Model not found</h1>
+      <p>Return to the catalog and search for the model by name or checkpoint alias.</p>
     </section>
     <noscript><p>Enable JavaScript to view checkpoint details.</p></noscript>
     <p class="visually-hidden" role="status" id="copy-feedback"></p>

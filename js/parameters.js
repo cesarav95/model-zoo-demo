@@ -1,89 +1,75 @@
 (function (zoo) {
   const { element } = zoo.ui;
+  const common = zoo.catalog.common_parameters ?? {};
 
-  const loader = [
-    ["repo_or_dir", "str", null, 'GitHub repository that hosts the Model Zoo aliases.', ['"HubertPalo/test-hubconf2"']],
-    ["model", "str", null, "Case-sensitive name of the checkpoint alias. Use torch.hub.list to discover published aliases.", ['"LFR_TS2VEC_MS"', "Any published alias"]],
-    ["version", "str or int", '"latest"', "Selects an alias version. A number pins the checkpoint to that version. The latest option selects the last registered version.", ['"latest"', "1, 2, …"]],
-    ["source", "str", '"github"', "Resolves the central registry through GitHub.", ['"github"']],
-    ["trust_repo", "bool or str", '"check"', 'True adds the repository to the trusted list. False asks for confirmation. "check" prompts only when the repository is unfamiliar.', ["True", "False", '"check"']],
-    ["force_reload", "bool", "False", "True refreshes the downloaded repository code. False reuses cached code when available.", ["True", "False"]],
-    ["verbose", "bool", "True", "Set to False to suppress Torch Hub messages about cache hits.", ["True", "False"]],
-    ["skip_validation", "bool", "False", "False checks whether the requested ref belongs to the GitHub repository owner. True skips that check.", ["True", "False"]],
-  ];
+  function pythonLiteral(value) {
+    if (value === null) return "None";
+    if (typeof value === "boolean") return value ? "True" : "False";
+    if (Array.isArray(value)) return `[${value.map(pythonLiteral).join(", ")}]`;
+    if (typeof value === "object") return `{${Object.entries(value).map(([key, item]) => `${JSON.stringify(key)}: ${pythonLiteral(item)}`).join(", ")}}`;
+    return typeof value === "string" ? JSON.stringify(value) : String(value);
+  }
 
-  const alias = [
-    ["stage", "str", "Alias-defined", "Selects a pretrained diffusion generator or a fine-tuned classifier checkpoint. The registry sets it from the selected alias.", ['"generator"', '"classifier"']],
-    ["head", "bool", "False", "For a diffusion classifier, True includes the classification head and returns logits during inference. False loads the backbone.", ["True", "False"]],
-    ["custom_encoder", "dict or None", "None", "For a diffusion generator, pass a dictionary to extract features with the settings below. None returns the generator.", ["None", "Encoder settings dictionary"]],
-  ];
+  function parameterRows(definitions, checkpoint, prefix = "") {
+    return Object.entries(definitions).flatMap(([name, definition]) => {
+      const fullName = prefix + name;
+      const fixed = !prefix && checkpoint && Object.hasOwn(checkpoint.version.kwargs ?? {}, name);
+      const accepted = definition.accepted ?? {};
+      const values = [...(accepted.values ?? accepted.examples ?? [])].map(pythonLiteral);
+      if (accepted.source === "registered_versions") {
+        if (checkpoint) values.push(...Array.from({ length: checkpoint.versionCount }, (_, index) => String(index + 1)));
+        else values.push("1, 2, …");
+      }
+      if (accepted.min !== undefined && accepted.max !== undefined) values.push(`${accepted.min}–${accepted.max}`);
+      const row = {
+        name: fullName,
+        type: Array.isArray(definition.type) ? definition.type.join(" or ") : definition.type,
+        description: definition.description,
+        initial: fixed ? pythonLiteral(checkpoint.version.kwargs[name]) : definition.required ? "" : pythonLiteral(definition.default ?? null),
+        label: fixed ? "Fixed" : definition.required ? "Required" : "Default",
+        values: fixed ? [] : values,
+        acceptedDescription: fixed ? "" : accepted.description,
+      };
+      return [row, ...parameterRows(definition.properties ?? {}, checkpoint, `${fullName}.`)];
+    });
+  }
 
-  const benchmark = [
-    ["role", "str", '"pretrained"', "Loads the self-supervised weights from the benchmark checkpoint. The central registry sets this argument for every published SSL alias.", []],
-    ["head", "bool", "False", "Returns the pretrained encoder. Its forward pass produces features, with a layout that depends on the backbone.", []],
-  ];
-
-  const encoder = [
-    ["diffusion_timestep", "int", "0", "Sets the diffusion timestep used during feature extraction.", ["0–999"]],
-    ["encoder_depth", "int, str or None", "None", "Selects the internal feature block. An integer or numeric string selects a block directly. A percentage uses the architecture mapping below.", ['"25%"', '"50%"', '"75%"', '"100%"', "Block index", "None"]],
-    ["pass_strategy", "str", '"single"', 'Controls feature extraction. "single" uses one pass and "double" uses two passes.', ['"single"', '"double"']],
-  ];
-
-  const diffusion = [
-    ["device", "str or torch.device", '"cpu"', 'Places the model on a PyTorch device. "auto" selects CUDA when available and CPU otherwise.', ['"cpu"', '"cuda"', '"cuda:0"', '"auto"', "torch.device"]],
-    ["eval_mode", "bool", "True", "True puts the model in evaluation mode. False leaves its training state unchanged during preparation.", ["True", "False"]],
-    ["output_dir", "str, Path or None", "None", "Sets the destination for downloaded diffusion weights. None uses the Torch Hub checkpoint cache.", ["Directory path", "None"]],
-    ["pretrained", "bool", "True", "True loads published weights for the alias. False initializes the architecture without downloading those weights.", ["True", "False"]],
-    ["weights_only", "bool", "True", "Controls checkpoint deserialization. True loads weights with PyTorch's restricted deserializer. False requests full deserialization.", ["True", "False"]],
-  ];
-
-  const parameterGroups = [
-    { id: "loader-parameters", title: "Torch Hub and registry", scope: "All checkpoints", items: loader },
-    { id: "benchmark-parameters", title: "Benchmark SSL encoders", scope: "Fixed by the central registry", items: benchmark },
-    { id: "model-parameters", title: "Diffusion model options", scope: "Depends on the alias", items: alias },
-    { id: "encoder-parameters", title: "Custom encoder settings", scope: "Diffusion generators", items: encoder },
-    { id: "diffusion-parameters", title: "Diffusion loading options", scope: "Diffusion checkpoints", items: diffusion },
-  ];
-
-  function checkpointParameters(model) {
-    const names = new Set(["version", "trust_repo", "force_reload", ...Object.keys(model.version.kwargs ?? {})]);
-    if (model.repository.example_recipe === "benchmark-ssl") {
-      return [...loader, ...benchmark].filter(([name]) => names.has(name));
-    }
-    if (model.repository.example_recipe === "har-diffusion") {
-      names.add("device");
-      names.add(model.role === "generator" ? "custom_encoder" : "head");
-    }
-    return [...loader, ...alias, ...diffusion].filter(([name]) => names.has(name));
+  function checkpointParameters(checkpoint, example) {
+    const call = example?.code.match(/torch\.hub\.load\([\s\S]*?\n\)/)?.[0] || example?.code || "";
+    const specific = Object.fromEntries(Object.entries(checkpoint.repository.parameters ?? {}).filter(([name]) => {
+      const pattern = new RegExp(`(?:^|[,\\n(])\\s*${name}\\s*=`);
+      return Object.hasOwn(checkpoint.version.kwargs ?? {}, name) || pattern.test(call);
+    }));
+    return parameterRows({ ...common, ...specific }, checkpoint);
   }
 
   function renderParameters(list, parameters) {
-    for (const [name, type, initial, description, values] of parameters) {
+    list.replaceChildren();
+    for (const { name, type, initial, label, description, values, acceptedDescription } of parameters) {
       const item = element("div", { className: "parameter-row" });
       const term = element("dt");
-      term.append(
-        element("code", { text: name, className: "parameter-name" }),
-        element("span", { text: type, className: "parameter-type" }),
-      );
+      term.append(element("code", { text: name, className: "parameter-name" }), element("span", { text: type, className: "parameter-type" }));
       const detail = element("dd");
       const settings = element("div", { className: "parameter-settings" });
       const initialSetting = element("div", { className: "parameter-setting" });
-      initialSetting.append(element("span", {
-        text: initial === null ? "Required" : values.length ? "Default" : "Fixed",
-        className: "parameter-setting-label",
-      }));
-      if (initial !== null) initialSetting.append(element("code", { text: initial }));
+      initialSetting.append(element("span", { text: label, className: "parameter-setting-label" }));
+      if (initial) initialSetting.append(element("code", { text: initial }));
       settings.append(initialSetting);
-      if (values.length) {
+      if (values.length || acceptedDescription) {
         const accepted = element("div", { className: "parameter-setting" });
-        const valueList = element("ul", { className: "parameter-values" });
-        valueList.setAttribute("role", "list");
-        for (const value of values) {
-          const option = element("li");
-          option.append(element("code", { text: value }));
-          valueList.append(option);
+        const content = element("div");
+        if (values.length) {
+          const valueList = element("ul", { className: "parameter-values" });
+          valueList.setAttribute("role", "list");
+          for (const value of values) {
+            const option = element("li");
+            option.append(element("code", { text: value }));
+            valueList.append(option);
+          }
+          content.append(valueList);
         }
-        accepted.append(element("span", { text: "Accepted", className: "parameter-setting-label" }), valueList);
+        if (acceptedDescription) content.append(element("p", { text: acceptedDescription, className: "parameter-accepted-note" }));
+        accepted.append(element("span", { text: "Accepted", className: "parameter-setting-label" }), content);
         settings.append(accepted);
       }
       detail.append(element("p", { text: description }), settings);
@@ -92,5 +78,11 @@
     }
   }
 
-  zoo.parameters = { parameterGroups, checkpointParameters, renderParameters };
+  const parameterGroups = [
+    { id: "loader-parameters", title: "Torch Hub and registry", items: parameterRows(common) },
+    ...Object.values(zoo.models.repositories).map((repository) => ({
+      id: `parameters-${repository.id}`, title: repository.title, items: parameterRows(repository.parameters ?? {}),
+    })),
+  ];
+  zoo.parameters = { checkpointParameters, renderParameters, parameterGroups, pythonLiteral };
 })(window.ModelZoo);
